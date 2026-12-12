@@ -28,13 +28,13 @@ Controle do revisor só leitura (ACH-0006, medido em 18/10 com `codex exec --pro
 read-only` e `windows.sandbox = "elevated"`): escrita em arquivo, `git commit` e rede (`WinError 10013`)
 falham; push e `gh` de escrita dependem de rede. A regra no brief (#114) é só instrução; o sandbox é o controle.
 
-Codex medido: 0.165.0 (28/10/2026, #479; sondas repetidas na 0.165.0, #62). No Windows o Codex roda cada hook pelo `pwsh -Command`, que
+Codex medido: 0.174.0 (05/12/2026, #1351, `evals/eficiencia-133-2026-12-05.md`; antes 0.166.0 em 15/11/2026, #941, e 0.165.0 em 28/10/2026, #479, #62). Mudar um hook em `~/.codex/hooks.json`, até o `timeout`, troca o hash dele: sem re-confiar no Codex, ele pula o hook em silêncio (a 0.169.0 rodou o `git commit` da sonda assim). No Windows o Codex roda cada hook pelo `pwsh -Command`, que
 troca exit 2 por 1, e com 1 a chamada passa (openai/codex#54072); os guardas do lab no modo `codex` negam
 com exit 0 + JSON deny, que saiu `Blocked` no `codex exec`. Versão nova do Codex: o verify.py avisa até
 alguém repetir as sondas da CODEX-03 (chave falsa e `git -c … commit` num repo descartável) e trocar esta linha.
 
 RTK rtk-oss 1.0.1 (Apache-2.0; o binário padrão da 1.0 inclui motor BUSL-1.1) está em
-`C:/Users/Humberto/.local/bin/rtk.exe`. Piloto da fase 1 (CUSTO-02, #128, medir em 24/10):
+`C:/Users/Humberto/.local/bin/rtk.exe`. Piloto da fase 1 (CUSTO-02, #128):
 o hook `hooks/rtk-pytest-only.py` do lab (#470) aceita a reescrita do `rtk hook claude` só
 quando os operadores `&&`/`;` ficam iguais e cada trecho fica como digitado ou igual à
 reescrita que o próprio hook calcula: `rtk ` antes de `pytest|cargo|ls|gh|wc`, ou
@@ -73,11 +73,17 @@ Fonte: https://code.claude.com/docs/en/goal
 Medido em 23/10 na sessão 9d476570: depois da compactação, 218 saídas de ferramenta somaram 269.563 caracteres, e 3 leituras inteiras ocuparam 75.303 deles. Para evitar:
 - Arquivo ou artefato grande: localizar com `grep -n` ou com a ferramenta Grep, e ler só o trecho (`Read` com `offset`/`limit`). O `Artifact read` salva o HTML num arquivo local, que também se lê por trecho. O painel lido inteiro custou 49.999 caracteres.
 - Busca no lab exclui `graphify-out/` (`--exclude-dir=graphify-out`, ou `glob` na Grep). Sem isso, um `grep -rln` deu 15.394 caracteres, a maior parte de `graph.json` diários.
-- `bin/show-config.py`: primeiro `--keys`, depois o caminho mais estreito que responde, nunca o bloco `hooks` inteiro. `hooks.PreToolUse` deu 9.910 caracteres, quase tudo `node -e` dos hooks ECC.
+- `bin/show-config.py`: primeiro `--keys`, depois o caminho mais estreito que responde, nunca o bloco `hooks` inteiro. Contar ou aparar sem `|`: `--count`, `--limit N`. `hooks.PreToolUse` deu 9.910 caracteres, quase tudo `node -e` dos hooks ECC.
+
+## LSP de pyright e TS para o agente (LINT-05, #1267)
+
+Movido para [tooling-details.md › LSP de pyright e TS](tooling-details.md#lsp-de-pyright-e-ts-para-o-agente-lint-05-1267): plugins oficiais, instalação dos binários, linha de settings, TS 6.0.3 contra 7.0.2, `tsconfig.json` da raiz, risco `ENOENT` no Windows e medição.
 
 ## Número medido
 
 Movido para [tooling-details.md › Número medido](tooling-details.md#número-medido): N, faixa e limitador de todo número citado, e o checklist antes de citar.
+
+Número de `evals/` só é citado a partir de [evals/INDICE.md](../evals/INDICE.md) e só com estado `vigente`; `superado` aponta o arquivo que vale, e `validade não revisada` pede conferir data e versões ou medir de novo (#1014).
 
 ## Donos por fase
 
@@ -85,9 +91,10 @@ Saíram das instruções pessoais na #180. Uma fase, um dono.
 - Escopo mínimo: ponytail; reutilizar antes de construir.
 - Estrutura: Graphify explain/path antes de query com budget; confirmar projeto e fonte atual.
 - Nomes do ECC sem prefixo no Claude Code; no Codex e no AGY, `ecc:<nome>`.
-- Nova capacidade: orch-add-feature. Refatoração: orch-refine-code. Defeito: orch-fix-defect, com o teste vermelho primeiro.
-- Implementação no papel tdd-guide. Revisão pelo contrato do revisor (review.md), com o checklist python-reviewer/code-review e sem criar outro revisor pago.
-- Medição repetida: parallel-execution-optimizer. Git e PR: git-workflow e pr. Aprendizado: skill-create quando disponível.
+- Nova capacidade e refatoração: pelo `worker` da rota (routing.md). Defeito: orch-fix-defect. Nos dois, o teste vermelho primeiro quando o caminho de teste é barato e claro (`tdd-enxuto`); senão, registrar a lacuna e a verificação que a substitui.
+- Implementação no `worker` da rota (routing.md); em mudança de comportamento (defeito ou capacidade nova) com teste local barato, a skill `tdd-enxuto`, que dispara sozinha (#640; gatilho medido na #1048). Revisão pelo contrato do revisor (review.md), com o checklist python-reviewer/code-review e sem criar outro revisor pago.
+- Documentação de terceiros: antes de usar API de biblioteca, framework ou CLI externa em que a versão importe, consultar o MCP context7 (`resolve-library-id`, depois `query-docs`), nas três CLIs. Não em código só do laboratório nem em pergunta geral: a conta é gratuita, com cota mensal (#1051).
+- Medição repetida: agente `investigador`. Git: workflow.md.
 - Escada de aprendizado: erro que se repete vira primeiro check mecânico (hook, `verify.py` ou teste) e só depois texto. O check só vale se falhar (vermelho) com o caso real passado e passar após a correção; registrar o caso na issue ou no teste.
 - Skills: carregar só na fase correspondente e conforme as regras da CLI. Leitura com objetivo: `rg` localiza, depois só o trecho necessário.
 - Fontes: o mapa de fontes do projeto localiza (tabela tarefa → estado e fontes): `.mex/ROUTER.md` quando existir; sem `.mex`, uma seção nesse formato no AGENTS.md. A memória é a quarta fonte, depois de tracker e handoff; não buscar sessão anterior já documentada.

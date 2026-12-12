@@ -1,19 +1,12 @@
-# Roteamento por tarefa
+# Roteamento: medições e detalhes
 
 Ler uma vez ao iniciar tarefa substantiva; não recarregar por mensagem.
 Núcleo e permissões: ../workflow.md. Uma tarefa mantém um coordenador.
 
 ## Classificação
 
-| Pedido | Dono e saída |
-|---|---|
-| Pergunta/status ou ajuste documental/local pequeno | Agente ativo, resposta/verificação local |
-| Implementação pequena e bem delimitada | Claude Code pelo nível em routing.md, teste e diff |
-| Mudança complexa, múltiplos componentes, arquitetura ou aceite ambíguo | Codex planeja/orquestra; plano e aceites delimitados; Claude Code implementa pelo nível investigado |
-| Código relevante pronto para revisão | Revisor em sessão independente, read-only, uma tentativa registrada |
-| Auditoria, corpus ou busca de código | Codex leitor, fontes verificáveis e achados; relatório só no caminho permitido |
-| Documentação, pesquisa ou redação de achados | Escritor no Codex (AGY por escolha), arquivos de saída explicitamente permitidos |
-
+A tabela pedido → dono está só em routing.md (bullets iniciais), sem cópia aqui. Saídas além dela:
+implementação pequena entrega teste e diff; mudança complexa traz plano e aceites delimitados.
 Classificação, matriz e perfis: routing.md é a fonte canônica; investigador decide e coordenador registra.
 Contratos inline: ../agents/codex-leitor.md e ../agents/escritor.md; carregar apenas o papel escolhido.
 O usuário não precisa pedir "delegue". Classificar é parte da tarefa; chamadas respeitam
@@ -43,7 +36,7 @@ e papel explicitamente, pois subprocessos com safe-mode podem não carregar hook
 O lembrete desta rota (implementação, refatoração, defeito ou git) fica em `personal-instructions.md`
 (uma vez por sessão nos três CLIs, #180), sem
 hook de prompt; no AGY a regra `always_on` guarda só o papel da CLI (../hooks/README.md).
-Hooks que restarem não fazem inferência, escrita de estado nem scheduler; o Codex requer confiança
+Hooks que restarem fazem checagem mecânica e podem gravar estado ou log local (rota, cota-alerta, campanhas-sessao); nenhum dispara LLM nem scheduler, salvo o mod campanha-cmd, que com `/noite agendar` arma um timer e inicia o turno da noite (../workflow.md, partida da noite); o Codex requer confiança
 da definição em /hooks, sem hashes de confiança nem bypass.
 Modelo configurado não atesta modelo observado. Após abrir sessão nova, validar uma tarefa real
 e registrar sessão/roteamento/saída antes de declarar delegação E2E.
@@ -54,12 +47,24 @@ roda a cada chamada ao modelo, então texto fixo vai para regras (#18).
 ## Modelos em uso
 
 Revisão de 10/10/2026 com dados públicos de benchlm.ai, Artificial Analysis e Arena, e com as
-medições internas de 09–10/10 (evidência em ../evals/modelos-2026-10-10.md). claude-fable-5-1 saiu
+medições internas de 09–10/10 (evidência em ../evals/modelos-2026-10-10.md). O Fable 5.1 saiu
 do T3: ficou abaixo do Opus 5.5 em FrontierSWE v2 (56,3 × 62,3), DeepSWE (67,4 × 74,2) e SWE-bench
-Pro (81,2 × 89,9), e as T3 de 09/10 foram feitas pelo Opus.
+Pro (81,2 × 89,9), e as T3 de 09/10 foram feitas pelo Opus. O Fable 5.2 (alias fable desde
+12/11/2026) não foi reavaliado: segue fora da matriz até uma revisão com dados (#852).
 
 Alias → ID medido em 15/10/2026 (Claude Code 2.1.299): opus → claude-opus-5-5, sonnet →
-claude-sonnet-5-5, haiku → claude-haiku-5-5, fable → claude-fable-5-1.
+claude-sonnet-5-5, haiku → claude-haiku-5-5. Em 12/11/2026 (Claude Code 2.1.322): fable →
+claude-fable-5-2 (subagente com model fable; #852).
+
+Codex, catálogo lido em 21/11/2026 (codex-cli 0.169.0, ~/.codex/models_cache.json; #1067): entraram
+gpt-6.2-sol, gpt-6.2-astra, gpt-6.1-terra e gpt-6-luna. Da ROTA-40 (#1122, 25/11) até a ROTA-64, o revisor Codex foi o gpt-6.2-astra;
+o worker Codex é o gpt-6.2-sol (references/rotas.json); terra e luna ficam fora da matriz até uma revisão com dados (#852).
+O catálogo chama o gpt-6.2-astra de "most capable" e o gpt-6-astra, da matriz anterior à ROTA-40, de "Previous generation".
+
+Codex, catálogo lido em 11/12/2026 (codex-cli 0.177.1, ~/.codex/models_cache.json, `fetched_at` 2026-12-11T21:43:38Z): entrou
+gpt-6.3-astra ("Our most capable and intuitive model"), e o gpt-6.2-astra passou a "Previous generation".
+Desde a ROTA-64 (#1437, 11/12), o revisor Codex é o gpt-6.3-astra, por decisão do dono ("vamos usar ele no nosso revisor";
+dados aprovados no Gate 1 da #1437). O `observed()` do rollout registrou gpt-6.3-astra na r2 do plano. O worker segue gpt-6.2-sol.
 
 ## Medições ROTA-04 e ROTA-06
 
@@ -109,7 +114,6 @@ recebe a mesma revisão independente (review.md).
 - Gemini, Sonnet 5.5 e Opus 5.5: ID da variante (o esforço vem no ID) ou família com --effort,
   nunca os dois (medido na 1.3.3: o agy recusa na partida); sem inventar variantes. Não transferir
   parâmetros ou supor mesma assinatura/quota do Claude Code.
-- Lista de modelos do AGY (agy models, 1.4.2 em 18/10/2026): routing-details.md › Modelos do AGY.
 - Esforço: o CLI aceita --effort low|medium|high|xhigh|max, mas nem todo modelo muda de esforço.
   Gemini Argon, Gemini Flash, Sonnet 5.5 e Opus 5.5 têm low/medium/high no ID;
   GPT-OSS 120B (Medium) tem esforço fixo. O worker AGY do Alethe oferece só os aprovados: Sonnet
@@ -121,10 +125,10 @@ recebe a mesma revisão independente (review.md).
 Movido de [routing.md](routing.md) (PODA-18, #447). Ler ao rever a seleção de modelos.
 
 Modelos em uso (revistos em 10/10/2026; evidência em ../evals/modelos-2026-10-10.md):
-Claude Code usa claude-sonnet-5-5 e claude-opus-5-5. claude-fable-5-1 saiu do T3. Codex usa
+Claude Code usa claude-sonnet-5-5 e claude-opus-5-5. O Fable 5.1 saiu do T3; o 5.2 não foi reavaliado. Codex usa
 gpt-6-astra (leitura, escrita e reserva do executor); gpt-6.1-sol e gpt-6-sol ficam fora da seleção
 por falta de dado público suficiente. Linhas anteriores (claude-*-5, gpt-5.6-*) saem da seleção.
-Números e fontes: [routing-details.md](routing-details.md) › Modelos em uso.
+Números e fontes: [Modelos em uso](#modelos-em-uso).
 
 ## AGY: por escolha explícita, orquestrador de último recurso
 
@@ -139,18 +143,9 @@ relatórios (claude-sonnet-5-5-medium; high em T3). T3 não implementa no AGY. E
 gpt-oss-120b-medium (esforço fixo, contexto de 128k). Em 3º, Gemini 3.8 Flash; por ter alta taxa de
 alucinação e poucos bugs achados, seus achados passam pelo Codex (codex_read) ou pelo Claude antes de
 virar issue ou ação. gemini-4-argon-high fica como reserva, por escolha explícita na tarefa (#151,
-18/10/2026): a qualidade foi a dos outros braços, mas 3 PRs gastaram ~46% da cota semanal do Argon.
-Medições: routing-details.md › Medições AGY; ../evals/rota-06-argon-2026-10-18.md.
-Cota (#151): ler o `/usage` do agy antes e depois de cada uso e anotar no eval ou no estado da tarefa. Replay no AGY só por escolha explícita, 1 PR por rodada (`bin/replay.py` recusa mais). Sondas de capacidade (flags, sandbox, ferramentas) no Gemini 3.8 Flash. No Alethe o app não troca de modelo dentro do AGY sozinho. Worker AGY (AGY-04): sem comandos (só lê, busca e edita arquivos), sem hooks globais nem GEMINI.md do dono, sempre em worktree própria; git, testes e builds ficam com o coordenador; mesma revisão independente (review.md).
-
-## Perfis adicionais AGY: regras de routing.md
-
-Movido de [routing.md](routing.md) (PODA-18, #447). Complementa "Perfis adicionais AGY" acima.
-
-- Fora da seleção automática: gemini-4-argon-low/medium (só o high foi medido). gemini-3.7/3.6-flash e gemini-3.1-pro saíram do AGY.
-- Investigador pode escolher outro perfil do AGY com justificativa registrada. Não chamar vários para a mesma auditoria sem avaliação delimitada e autorizada; não substituem o revisor.
-- ID da variante (o esforço vem no ID) ou família com --effort, nunca os dois (o agy recusa na partida). Não inventar variantes, não transferir parâmetros nem supor mesma assinatura/quota do Claude Code.
-- O worker AGY do Alethe oferece só: Sonnet 5.5 e Gemini 3.8 Flash medium/high pela família, claude-opus-5-5-high e gpt-oss-120b-medium (esforço fixo) pelo ID. Lista de modelos: routing-details.md.
+18/10/2026).
+Medições: [Medições AGY](#medições-agy); ../evals/rota-06-argon-2026-10-18.md.
+Cota, replay, sondas e worker AGY: [AGY: cota e worker](#agy-cota-e-worker).
 
 ## Haiku (ROTA-04, aprovado pelo dono em 15/10/2026)
 
@@ -161,6 +156,7 @@ Haiku recebe tarefas inteiras, repetitivas e já especificadas; evidência em
 
 - Executor T1 (tabela de níveis), com escalada ao Sonnet.
 - Busca ampla de arquivos: Explore com model haiku (tabela em [Investigador e níveis](routing.md#leitura-dono)).
+- Leitura de uma URL pública dada: subagente `web-fetch` (haiku, ROTA-56, #1350); o coordenador confere a resposta no relatório.
 - Tarefa operacional: subagente haiku-ops (../agents/haiku-ops.md) para rascunho de commit/PR,
   comandos do registro de campanhas, resumo de log ou relatório, inventário e contagem, renomear
   lista aprovada e edição pequena exata. Ele devolve a tarefa quando falta insumo.

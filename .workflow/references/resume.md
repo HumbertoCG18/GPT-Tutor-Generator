@@ -7,7 +7,7 @@ Ao receber continuar, ler estado + tracker/handoff e conferir branch, HEAD, diff
 Quando houver quota esgotada, salvar estado e aguardar orientação; não trocar de provedor (exceto a reserva registrada de routing.md › Camadas) nem repetir chamadas recusadas automaticamente. Data e saldo de reset não são presumidos. AGY e Context7 entram somente quando pesquisa for necessária.
 
 Automação conduzida pelo agente enquanto a sessão está ativa, com autorização persistente nas instruções. Esta política não instala daemon, monitor de reset ou scheduler. O scheduler
-nativo do Alethe não libera automaticamente execução noturna. Hooks existentes mantêm verificações mecânicas; não disparam LLM. O limite de uma revisão automática depende do coordenador seguir o estado, não de bloqueio técnico no servidor. Gates ECC permanecem aplicáveis; autorização explícita de commit dada pelo usuário no escopo prevalece, depois de preparar e verificar o diff.
+nativo do Alethe não libera automaticamente execução noturna. Hooks existentes mantêm verificações mecânicas e podem gravar estado ou log local; não disparam LLM, salvo o mod campanha-cmd, que com `/noite agendar` inicia o turno da noite (workflow.md, partida da noite). O limite de uma revisão automática depende do coordenador seguir o estado, não de bloqueio técnico no servidor. Gates ECC permanecem aplicáveis; autorização explícita de commit dada pelo usuário no escopo prevalece, depois de preparar e verificar o diff.
 
 ## Estados de retomada (#353)
 

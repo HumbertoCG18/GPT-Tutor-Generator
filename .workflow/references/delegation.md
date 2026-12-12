@@ -23,7 +23,7 @@ saida: achados com arquivo:linha, evidencias, limitacoes; separar lido/executado
 
 Retornar apenas resultado final ao coordenador; manter eventos completos no log local. Registrar ID da sessão, skills realmente aplicadas e lacunas. Medir chamadas, input total/cache/output separados, crescimento do contexto e tempo. Bytes removidos e tokens em cache não equivalem a economia comprovada de quota; comparar tarefas equivalentes antes de concluir.
 
-O timeout de 10 minutos continua obrigatório no chamador. Uma ferramenta retornar um ID de background não prova que encerrará o processo nesse prazo: conferir o mecanismo do chamador e registrar timeout real ou limitação. Esta política não instala um supervisor nem impõe teto técnico de tokens.
+O timeout de 10 minutos continua obrigatório no chamador. Uma ferramenta retornar um ID de background não prova que encerrará o processo nesse prazo: conferir o mecanismo do chamador e registrar timeout real ou limitação. Esta política não instala um supervisor nem impõe teto técnico de tokens. No Claude Code, ao receber o resultado final de um subagente nativo em segundo plano (ferramenta Agent), o coordenador chama TaskStop no ID dele, mesmo com a notificação completed (ACH-0438: 11 h de espera depois de completed); aviso intermediário não é resultado final e não encerra. O Alethe segue a própria regra (alethe_cancel).
 
 Dimensionar cada tarefa para o teto: o Alethe informa o orçamento no início do brief (responder até 70%) e, no timeout, entrega o que o worker escreveu até ali; o que ele só leu se perde. Não mandar aviso no meio do turno: o Codex só o lê depois de terminar o texto em curso, em geral a própria resposta, e gasta outra rodada respondendo (30/09: 3 de 6 respostas prontas viraram timeout). Uma tarefa é um entregável; mirar conclusão em até 70% do teto. Dividir quando o brief juntar decisões ou perguntas com fontes próprias, e cada parte leva só as suas fontes. Em leitura pesada, pedir a saída escrita antes do aprofundamento. Medido em 18 briefs reais do Alethe (29-30/09): as 9 tarefas de pesquisa/planejamento concluídas levaram 263-541 s e 3 estouraram 600 s, uma delas com 3 arquivos citados, portanto contagem de arquivos não prevê estouro. Caso que motivou a regra: 15 arquivos numa tarefa, timeout com 1.734 tokens de saída; a outra metade, com 4 arquivos, concluiu em 495 s. delegate-gate.py recusa tarefa que cite mais de 8 arquivos (maior brief concluído da amostra), exceto revisão de diff ou brief_grande_autorizado: é piso mecânico para o caso grosseiro, não o dimensionamento. Rever os números com novas medições.
 
@@ -51,7 +51,7 @@ Dimensionar cada tarefa para o teto: o Alethe informa o orçamento no início do
   Papéis esperados: reviewer (T1/T2) e reviewer-high (T3), ambos readOnly; planner-t1,
   planner-t2, planner-t3 readOnly para planejamento Codex; executor-t1, executor-t2,
   executor-t3 (Claude, modelo/effort do nível) para implementação delegada;
-  validador-externo (Codex gpt-6-astra, high, readOnly, 1800 s) para a validação externa de
+  validador-externo (Codex Astra, high, readOnly, 1800 s) para a validação externa de
   um pacote congelado, até 2 rodadas automáticas antes da rodada final do usuário no app. Papel
   ausente: model/effort e readOnly explícitos pelo nível em routing.md, registrando a
   limitação. Claude aceita model, effort e readOnly (só Read, Grep e Glob, desde

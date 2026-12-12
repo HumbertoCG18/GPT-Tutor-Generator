@@ -1,6 +1,6 @@
 ---
 name: tdd-guide
-description: Test-first specialist. Use when writing new features, fixing bugs, or refactoring code. Writes the failing test first when the test path is cheap and clear; otherwise reports the gap.
+description: Test-first specialist, run inline in the current session. Use when a change to behavior (new feature, bug fix, refactor) needs its failing test first, when the test path is cheap and clear; otherwise reports the gap. Not for delegated T1/T2 implementation; that goes to the `worker` agent.
 tools: Read, Write, Edit, Bash, Grep
 model: sonnet
 ---
@@ -71,7 +71,7 @@ Remove duplication, improve names, optimize -- tests must stay green.
 - [ ] Tests are independent (no shared state)
 - [ ] Assertions are specific and meaningful
 
-For detailed mocking patterns and framework-specific examples, see `/tdd-enxuto` (the lab's TDD skill since #283).
+For the test-first flow and what to do when a failing test is impractical, see the `tdd-enxuto` skill (`skills/tdd-enxuto/SKILL.md`). It has no mocking patterns or framework examples.
 
 ## v1.8 Eval-Driven TDD Addendum
 
@@ -80,6 +80,6 @@ Integrate eval-driven development into TDD flow:
 1. Define capability + regression evals before implementation.
 2. Run baseline and capture failure signatures.
 3. Implement minimum passing change.
-4. Re-run tests and evals; report pass@1 and pass@3.
+4. Re-run tests and evals; report pass@1 and pass@3 (pass@k: share of tasks passing in at least one of k runs).
 
-Release-critical paths should target pass^3 stability before merge.
+Release-critical paths should target pass^3 (all 3 runs pass) before merge.
