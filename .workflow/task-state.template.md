@@ -6,6 +6,7 @@
 - reserva_e_janela: <nenhuma | reservada: assistida/noturna; reservar não lança>
 - estimativa_nao_medida_e_duracao_medida:
 - evidencia_de_aceite:
+- repo: <OWNER/NOME do repositório da tarefa; o mesmo de vinculos.repo e do --repo do astra_review.py>
 - issue_url:
 - pr_url_e_base:
 - alvo_de_release_e_rollback:
@@ -17,10 +18,12 @@
 - coordenador_e_sessao:
 - investigador_e_sessao:
 - classificacao: <T0..T3; C1..C3 ou nenhuma; provisória/confirmada>
+- classificacao_inicial: <nível dado antes de executar; preencher uma vez, nunca reescrever; mudanças vão em classificacao e reclassificacoes>
 - risco_ambiguidade_alcance_e_evidencias:
 - confianca_e_motivo_reclassificacao:
 - modelo_effort_por_fase_e_justificativa:
 - modelo_observado_e_uso: <não atestado até evidência; input/cache_create/cache_read/output/tempo; medir com bin/custo.py>
+- astra_task: <o --task do astra_review.py (número da issue por convenção); não é o ID da tarefa; nenhum se não houve revisão Astra>
 - sessoes: <sessão[@início..fim] do coordenador e agent-<id> de cada delegação, separados por vírgula>
 - executor: <Claude/modelo conforme routing.md, Codex na reserva T1/T2 registrada ou escolha explícita>
 - revisor: papel reviewer ou reviewer-high (somente leitura; registrar o modelo observado)
@@ -39,6 +42,7 @@
 - validacao_nativa: <não aplicável | pendente | cenário, resultado e evidência; RAM medida quando pertinente>
 - escaladas_automaticas: 0
 - escalada_executor: 0 <subidas de modelo do executor (Haiku→Sonnet, Sonnet→Opus); separado do contador de revisão>
+- reclassificacoes: 0 <mudanças de nível (+1 com o motivo em confianca_e_motivo_reclassificacao); separado de escaladas_automaticas, de escalada_executor e das rodadas de revisão>
 - achado_repetido:
 - papel_autorizado: <opcional; papéis fora do nível escolhidos pelo usuário, separados por vírgula>
 - revisao_autorizada: <opcional; autorização explícita do usuário para nova revisão>

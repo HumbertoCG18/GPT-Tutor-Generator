@@ -28,3 +28,5 @@ são provas distintas; uma não prova as outras. No Codex, arrays de configuraç
 substituem os globais: o projeto declara a seleção completa, não só acréscimos. O AGY rejeita
 descrição YAML sem aspas que contenha dois-pontos, mesmo quando outra CLI a aceita. O Claude Code
 pode expor o nome da pasta da skill, não o `name` do frontmatter: conferir a descoberta na CLI.
+
+Inventário por item do ~/.claude (agente, skill, comando, hook, regra, plugin, seção do CLAUDE.md): references/estrutura-claude.md (ESTRUTURA-01).

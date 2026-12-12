@@ -1,6 +1,6 @@
 # Context7 e segredos
 
-Configuração nativa por CLI. Chave somente nos arquivos locais autorizados, nunca em prompts, relatórios, git ou argumentos de shell. Escopo de permissão restrito às consultas resolve-library-id e query-docs quando o cliente exigir. Plano pago não autorizado. Limite atual do piloto e consumo ficam no tracker do projeto, sem duplicar números aqui.
+Configuração nativa por CLI. Chave somente em variável de ambiente (`CONTEXT7_API_KEY`), nunca nos configs, prompts, relatórios, git ou argumentos de shell (hooks/README.md › secret-guard). Escopo de permissão restrito às consultas resolve-library-id e query-docs quando o cliente exigir. Plano pago não autorizado. Limite atual do piloto e consumo ficam no tracker do projeto, sem duplicar números aqui.
 
 Catálogo instalado, descoberta, chamada executada e resposta correta são quatro evidências distintas. Configurar uma chave não atualiza necessariamente uma sessão já aberta.
 
